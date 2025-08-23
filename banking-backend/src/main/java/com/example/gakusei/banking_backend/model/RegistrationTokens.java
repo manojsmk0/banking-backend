@@ -1,9 +1,6 @@
 package com.example.gakusei.banking_backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
@@ -12,6 +9,8 @@ import java.time.LocalDateTime;
 @Table(name = "REGISTRATION_TOKENS")
 public class RegistrationTokens {
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,generator = "registration_tokens_gen")
+    @SequenceGenerator(name = "registration_tokens_gen", sequenceName = "registration_tokens_seq", allocationSize = 1)
     private Long id;
 
     @NotNull
@@ -19,12 +18,12 @@ public class RegistrationTokens {
     private String token;
 
     @NotNull
-    @Column(name = "PAN_HASH")
-    private String panHash;
+    @Column(name = "PAN")
+    private String pan;
 
     @NotNull
-    @Column(name = "AADHAAR_HASH")
-    private String aadhaarHash;
+    @Column(name = "AADHAAR")
+    private String aadhaar;
 
     @NotNull
     @Column(name = "EXPIRES_AT")
@@ -39,11 +38,11 @@ public class RegistrationTokens {
     public RegistrationTokens() {
     }
 
-    public RegistrationTokens(Long id, String token, String panHash, String aadhaarHash, LocalDateTime expiresAt, Integer used, LocalDateTime createdAt) {
+    public RegistrationTokens(Long id, String token, String panHash, String aadhaar, LocalDateTime expiresAt, Integer used, LocalDateTime createdAt) {
         this.id = id;
         this.token = token;
-        this.panHash = panHash;
-        this.aadhaarHash = aadhaarHash;
+        this.pan = panHash;
+        this.aadhaar = aadhaar;
         this.expiresAt = expiresAt;
         this.used = used;
         this.createdAt = createdAt;
@@ -65,20 +64,20 @@ public class RegistrationTokens {
         this.token = token;
     }
 
-    public String getPanHash() {
-        return panHash;
+    public String getPan() {
+        return pan;
     }
 
-    public void setPanHash(String panHash) {
-        this.panHash = panHash;
+    public void setPan(String pan) {
+        this.pan = pan;
     }
 
-    public String getAadhaarHash() {
-        return aadhaarHash;
+    public String getAadhaar() {
+        return aadhaar;
     }
 
-    public void setAadhaarHash(String aadhaarHash) {
-        this.aadhaarHash = aadhaarHash;
+    public void setAadhaar(String aadhaar) {
+        this.aadhaar = aadhaar;
     }
 
     public LocalDateTime getExpiresAt() {

@@ -39,3 +39,8 @@ logging:
     name: logs/auth-service.log
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+ # AES encryption configuration
+encryption:
+  secret: MySuperSecretKey1234567890123456
+  algorithm: AES

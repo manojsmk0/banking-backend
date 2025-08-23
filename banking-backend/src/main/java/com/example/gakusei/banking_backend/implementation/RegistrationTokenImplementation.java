@@ -2,45 +2,54 @@ package com.example.gakusei.banking_backend.implementation;
 
 import com.example.gakusei.banking_backend.dto.RegisterResponseDto;
 import com.example.gakusei.banking_backend.dto.RegistrationRequestDto;
+import com.example.gakusei.banking_backend.helperutil.AesUtil;
+import com.example.gakusei.banking_backend.helperutil.BCryptUtil;
 import com.example.gakusei.banking_backend.model.RegistrationTokens;
 import com.example.gakusei.banking_backend.repo.RegistrationTokensRepo;
 import com.example.gakusei.banking_backend.service.RegistrationTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
 import java.util.UUID;
-
+@Service
 public class RegistrationTokenImplementation implements RegistrationTokenService {
 
     private final RegistrationTokensRepo registrationTokensRepo;
+    private final BCryptUtil bCryptUtil;
+    private final AesUtil aesUtil;
+
     @Autowired
-    public RegistrationTokenImplementation(RegistrationTokensRepo registrationTokensRepo) {
+    public RegistrationTokenImplementation(RegistrationTokensRepo registrationTokensRepo, BCryptUtil bCryptUtil, AesUtil aesUtil) {
         this.registrationTokensRepo = registrationTokensRepo;
+        this.bCryptUtil = bCryptUtil;
+        this.aesUtil = aesUtil;
     }
+
+
 
     @Override
     public RegisterResponseDto issueRegistrationToken(RegistrationRequestDto registrationRequestDto) {
-        if (registrationRequestDto == null
-                || registrationRequestDto.getPanNumber() == null
-                || registrationRequestDto.getAadhaarNumber() == null
-                || registrationRequestDto.getValidityDays() == null) {
-            throw new IllegalArgumentException("Invalid request: missing PAN, Aadhaar, or token");
-        }
 
-        String hashPan = BCrypt.hashpw(registrationRequestDto.getPanNumber(),BCrypt.gensalt());
-        String hashAadhaar = BCrypt.hashpw(registrationRequestDto.getAadhaarNumber(),BCrypt.gensalt());
 
         String token = UUID.randomUUID().toString();
+        String hashedToken = bCryptUtil.hashToken(token);
+
+        String encryptedAadhaar = aesUtil.encrypt(registrationRequestDto.getAadhaarNumber());
+        String encryptedPan = aesUtil.encrypt(registrationRequestDto.getPanNumber());
         LocalDateTime createdAt =LocalDateTime.now();
         LocalDateTime expiresAt =createdAt.plusDays(registrationRequestDto.getValidityDays());
         Integer used = 0;
 
+        if (registrationTokensRepo.existsByPanAndAadhaar(encryptedPan, encryptedAadhaar)) {
+            throw new RuntimeException("User already exists with this PAN and Aadhaar");
+        }
+
         RegistrationTokens registrationTokens =new RegistrationTokens();
-          registrationTokens.setToken(token);
-          registrationTokens.setAadhaarHash(hashAadhaar);
-          registrationTokens.setPanHash(hashPan);
+          registrationTokens.setToken(hashedToken);
+          registrationTokens.setAadhaar(encryptedAadhaar);
+          registrationTokens.setPan(encryptedPan);
           registrationTokens.setCreatedAt(createdAt);
           registrationTokens.setExpiresAt(expiresAt);
           registrationTokens.setUsed(used);

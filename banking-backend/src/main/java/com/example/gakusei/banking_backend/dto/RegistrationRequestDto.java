@@ -1,9 +1,18 @@
 package com.example.gakusei.banking_backend.dto;
 
 
+import jakarta.validation.constraints.*;
+
 public class RegistrationRequestDto {
+    @NotBlank(message = "PAN is required")
+    @Pattern(regexp = "[A-Z]{5}[0-9]{4}[A-Z]{1}", message = "Invalid PAN format")
     private String panNumber;
+
+    @NotBlank(message = "Aadhaar is required")
+    @Pattern(regexp = "\\d{12}", message = "Aadhaar must be 12 digits")
     private String aadhaarNumber;
+    @NotNull
+    @Min(1) @Max(365)
     private Integer validityDays;
 
     public RegistrationRequestDto() {

@@ -1,9 +1,6 @@
 package com.example.gakusei.banking_backend.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
@@ -11,6 +8,8 @@ import java.time.LocalDateTime;
 @Table(name = "LOGIN_AUDIT")
 public class LoginAudit {
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,generator = "login_audit_gen")
+    @SequenceGenerator(name = "login_audit_gen", sequenceName = "login_audit_seq", allocationSize = 1)
     private Long id;
 
     @NotNull

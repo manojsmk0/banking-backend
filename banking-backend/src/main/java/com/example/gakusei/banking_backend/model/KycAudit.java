@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 public class KycAudit {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE,generator = "kyc_audit_gen")
+    @SequenceGenerator(name = "kyc_audit_gen", sequenceName = "kyc_audit_seq", allocationSize = 1)
     private Long id;
 
     @NotNull
